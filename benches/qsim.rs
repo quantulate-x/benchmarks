@@ -1,6 +1,4 @@
-use criterion::{
-    black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput,
-};
+use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
 use quantulatex_qci::{Circuit, Control, Gate, GateOperation, Operation};
 use quantulatex_qsim::StabilizerSimulator;
 

@@ -9,9 +9,13 @@ individual implementation repositories.
 - **QSim CPU stabilizer backend** — Clifford execution, repeated Z measurement,
   multi-shot aggregation, and detailed-result versus aggregated-count APIs.
 
-The QSim dependency is pinned to an immutable Git commit in `Cargo.toml`. Update
-that revision deliberately when measuring a new implementation. This keeps a
-benchmark run tied to a known source revision.
+QSim dependencies are pinned to immutable Git commits in `Cargo.toml`. The
+measurement-cache comparison intentionally builds two revisions side by side:
+`c4d11f9` (the leading-pivot implementation immediately before basis caching)
+and `0e35c4b` (the cached implementation). Both run the same circuit builders,
+seeds, and benchmark harness. This is a focused revision comparison, not a
+claim that every difference between arbitrary QSim revisions is attributable
+to one optimization.
 
 ## Run locally
 
@@ -37,6 +41,9 @@ directly equivalent.
 | `qsim/deterministic_measurement_width` | GHZ preparation and measurement at 16, 64, and 256 qubits | Width scaling across one stochastic and subsequent deterministic measurements |
 | `qsim/shot_aggregation` | GHZ preparation and measurement; 256 shots at 4, 16, 64 qubits | Multi-shot execution and aggregated classical outcomes |
 | `qsim/shot_result_mode` | 16-qubit GHZ workload; 256 shots | Detailed per-shot results versus aggregated counts |
+| `qsim/measurement_cache_comparison` | Repeated measurements (8/64/256) and GHZ measurement (16/64/256 qubits), both QSim revisions | Before/after comparison of deterministic measurement basis caching |
+
+The cache comparison includes two separately compiled QSim revisions in one Criterion process. Compare matching workload IDs only; the cache-disabled revision is the pre-cache baseline and the cache-enabled revision contains the reusable deterministic-measurement basis. Both use the same QCI dependency, circuit construction, seed, and harness.
 
 These are workload-specific measurements, not universal performance claims.
 The constructor benchmark includes allocation and destruction. The empty-circuit

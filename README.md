@@ -60,10 +60,17 @@ Pushes and pull requests run formatting, linting, tests, and benchmark
 compilation. Actual timing runs are manual because shared CI machines are not
 a stable basis for performance comparisons.
 
-Use the **Run benchmarks** workflow when a timing sample is needed. It stores
-Criterion's output as a workflow artifact. Record the QSim revision, benchmark
-repository revision, Rust toolchain, runner information, and workflow URL when
-publishing or comparing results.
+Use the **Run benchmarks** workflow when a timing sample is needed. The default
+`cache-comparison` suite runs only the before/after measurement-cache workloads;
+select `all` to run every QSim suite. The focused run also generates
+`benchmark-analysis.md` from Criterion's `mean` estimates and includes it in the
+artifact. The report shows mean timings, speedup ratios, and conservative
+interval arithmetic over each estimate's confidence interval. That interval is
+not a paired confidence interval or a significance test. The analysis script
+can also be run locally with `python3 scripts/compare_criterion.py` after a
+focused benchmark run. It stores Criterion's output as a workflow artifact.
+Record the QSim revision, benchmark repository revision, Rust toolchain, runner
+information, and workflow URL when publishing or comparing results.
 
 ## Result interpretation
 

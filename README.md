@@ -10,7 +10,8 @@ individual implementation repositories.
   multi-shot aggregation, and detailed-result versus aggregated-count APIs.
 
 QSim dependencies are pinned to immutable Git commits in `Cargo.toml`. The
-measurement-cache comparison intentionally builds two revisions side by side:
+main workload suites use the current QSim revision. The measurement-cache
+comparison intentionally builds two historical revisions side by side:
 `c4d11f9` (the leading-pivot implementation immediately before basis caching)
 and `0e35c4b` (the cached implementation). Both run the same circuit builders,
 seeds, and benchmark harness. This is a focused revision comparison, not a

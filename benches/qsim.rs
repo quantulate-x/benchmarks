@@ -1,6 +1,6 @@
 use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
 use quantulatex_qci::{Circuit, Control, Gate, GateOperation, Operation};
-use quantulatex_qsim::StabilizerSimulator;
+use qsim_cache_enabled::StabilizerSimulator;
 
 const SEED: u64 = 0x5153_494D_4245_4E43;
 
@@ -219,7 +219,6 @@ fn bench_detailed_vs_aggregated(c: &mut Criterion) {
     });
     group.finish();
 }
-
 
 fn bench_measurement_cache_comparison(c: &mut Criterion) {
     let mut group = c.benchmark_group("qsim/measurement_cache_comparison");

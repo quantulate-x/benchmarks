@@ -17,18 +17,24 @@ fn controlled_x(control: u32, target: u32) -> Operation {
     Operation::Gate(operation)
 }
 
-fn clifford_circuit(num_qubits: u32) -> Circuit {
+fn clifford_circuit_with_layers(num_qubits: u32, layers: u32) -> Circuit {
     let mut circuit = Circuit::new(num_qubits);
-    for qubit in 0..num_qubits {
-        circuit.operations.push(gate(Gate::H, vec![qubit]));
-        circuit.operations.push(gate(Gate::S, vec![qubit]));
-    }
-    for qubit in 0..num_qubits.saturating_sub(1) {
-        circuit
-            .operations
-            .push(gate(Gate::Cz, vec![qubit, qubit + 1]));
+    for _ in 0..layers {
+        for qubit in 0..num_qubits {
+            circuit.operations.push(gate(Gate::H, vec![qubit]));
+            circuit.operations.push(gate(Gate::S, vec![qubit]));
+        }
+        for qubit in 0..num_qubits.saturating_sub(1) {
+            circuit
+                .operations
+                .push(gate(Gate::Cz, vec![qubit, qubit + 1]));
+        }
     }
     circuit
+}
+
+fn clifford_circuit(num_qubits: u32) -> Circuit {
+    clifford_circuit_with_layers(num_qubits, 1)
 }
 
 fn repeated_measurement_circuit(measurements: u32) -> Circuit {
@@ -66,7 +72,7 @@ fn ghz_measurement_circuit(num_qubits: u32) -> Circuit {
 
 fn bench_tableau_construction(c: &mut Criterion) {
     let mut group = c.benchmark_group("qsim/tableau_construction");
-    for num_qubits in [16_u32, 64, 256, 512] {
+    for num_qubits in [16_u32, 64, 256, 512, 1024, 2048, 4096] {
         group.throughput(Throughput::Elements(num_qubits as u64));
         group.bench_with_input(
             BenchmarkId::from_parameter(num_qubits),
@@ -104,11 +110,32 @@ fn bench_empty_circuit_baseline(c: &mut Criterion) {
 
 fn bench_clifford_execution(c: &mut Criterion) {
     let mut group = c.benchmark_group("qsim/clifford_execution");
-    for num_qubits in [16_u32, 64, 256] {
+    for num_qubits in [16_u32, 64, 256, 512, 1024, 2048] {
         let circuit = clifford_circuit(num_qubits);
         group.throughput(Throughput::Elements(circuit.operations.len() as u64));
         group.bench_with_input(
             BenchmarkId::from_parameter(num_qubits),
+            &circuit,
+            |b, circuit| {
+                b.iter(|| {
+                    black_box(
+                        StabilizerSimulator::run(black_box(circuit), black_box(SEED)).unwrap(),
+                    )
+                });
+            },
+        );
+    }
+    group.finish();
+}
+
+fn bench_clifford_depth(c: &mut Criterion) {
+    let num_qubits = 64_u32;
+    let mut group = c.benchmark_group("qsim/clifford_depth");
+    for layers in [1_u32, 4, 16, 64] {
+        let circuit = clifford_circuit_with_layers(num_qubits, layers);
+        group.throughput(Throughput::Elements(circuit.operations.len() as u64));
+        group.bench_with_input(
+            BenchmarkId::from_parameter(layers),
             &circuit,
             |b, circuit| {
                 b.iter(|| {
@@ -144,7 +171,7 @@ fn bench_deterministic_measurement(c: &mut Criterion) {
 
 fn bench_deterministic_measurement_width(c: &mut Criterion) {
     let mut group = c.benchmark_group("qsim/deterministic_measurement_width");
-    for num_qubits in [16_u32, 64, 256] {
+    for num_qubits in [16_u32, 64, 256, 512, 1024] {
         let circuit = ghz_measurement_circuit(num_qubits);
         group.throughput(Throughput::Elements(num_qubits as u64));
         group.bench_with_input(
@@ -301,6 +328,7 @@ criterion_group!(
     bench_tableau_construction,
     bench_empty_circuit_baseline,
     bench_clifford_execution,
+    bench_clifford_depth,
     bench_deterministic_measurement,
     bench_deterministic_measurement_width,
     bench_shot_aggregation,

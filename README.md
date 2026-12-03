@@ -1,0 +1,60 @@
+# Quantulatex Benchmarks
+
+A dedicated repository for reproducible performance measurements across the
+Quantulatex toolchain. Benchmark harnesses live here rather than inside the
+individual implementation repositories.
+
+## Current targets
+
+- **QSim CPU stabilizer backend** — Clifford execution, repeated Z measurement,
+  multi-shot aggregation, and detailed-result versus aggregated-count APIs.
+
+The QSim dependency is pinned to an immutable Git commit in `Cargo.toml`. Update
+that revision deliberately when measuring a new implementation. This keeps a
+benchmark run tied to a known source revision.
+
+## Run locally
+
+Requirements: a stable Rust toolchain.
+
+```sh
+cargo bench --bench qsim
+```
+
+Criterion stores local measurements under `target/criterion/`. Compare runs
+on the same machine, with the same toolchain, power profile, and background
+load. Do not compare absolute timings from different machines as if they were
+directly equivalent.
+
+## Benchmark suites
+
+| Suite | Workload | What it measures |
+| --- | --- | --- |
+| `qsim/clifford_execution` | H/S on every qubit and a nearest-neighbour CZ chain; 16, 64, 256 qubits | Tableau initialization and Clifford gate execution |
+| `qsim/repeated_measurement` | H followed by 8, 64, or 256 Z measurements of the same qubit | First stochastic measurement followed by deterministic measurements and workspace reuse |
+| `qsim/shot_aggregation` | GHZ preparation and measurement; 256 shots at 4, 16, 64 qubits | Multi-shot execution and aggregated classical outcomes |
+| `qsim/shot_result_mode` | 16-qubit GHZ workload; 256 shots | Detailed per-shot results versus aggregated counts |
+
+These are workload-specific measurements, not universal performance claims.
+The Clifford workload does not characterize non-Clifford simulation, and the
+GHZ workload has a particularly small number of distinct measurement outcomes.
+
+## CI
+
+Pushes and pull requests run formatting, linting, tests, and benchmark
+compilation. Actual timing runs are manual because shared CI machines are not
+a stable basis for performance comparisons.
+
+Use the **Run benchmarks** workflow when a timing sample is needed. It stores
+Criterion's output as a workflow artifact. Record the QSim revision, benchmark
+repository revision, Rust toolchain, runner information, and workflow URL when
+publishing or comparing results.
+
+## Result interpretation
+
+- Treat Criterion estimates and confidence intervals as measurements, not
+  guarantees.
+- Keep workload definitions and seeds fixed when comparing QSim revisions.
+- Use repeated runs to identify noise and regressions.
+- Memory usage is not currently measured by these Criterion suites; add a
+  separate memory profiler track rather than inferring memory from elapsed time.

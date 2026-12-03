@@ -6,8 +6,8 @@ individual implementation repositories.
 
 ## Current targets
 
-- **QSim CPU stabilizer backend** — Clifford execution, repeated Z measurement,
-  multi-shot aggregation, and detailed-result versus aggregated-count APIs.
+- **QSim CPU stabilizer backend** — Clifford width/depth scaling, repeated Z
+  measurement, multi-shot aggregation, and detailed-result versus aggregated-count APIs.
 
 QSim dependencies are pinned to immutable Git commits in `Cargo.toml`. The
 main workload suites use the current QSim revision. The measurement-cache
@@ -35,11 +35,12 @@ directly equivalent.
 
 | Suite | Workload | What it measures |
 | --- | --- | --- |
-| `qsim/tableau_construction` | Construct and drop a simulator at 16, 64, 256, and 512 qubits | Tableau and measurement-workspace allocation/initialization |
-| `qsim/empty_circuit_baseline` | Run an empty circuit at 16, 64, 256, and 512 qubits | End-to-end validation, initialization, and result construction baseline |
-| `qsim/clifford_execution` | H/S on every qubit and a nearest-neighbour CZ chain; 16, 64, 256 qubits | Tableau initialization and Clifford gate execution |
+| `qsim/tableau_construction` | Construct and drop a simulator at 16 through 4,096 qubits | Tableau and measurement-workspace allocation/initialization |
+| `qsim/empty_circuit_baseline` | Run an empty circuit at 16 through 4,096 qubits | End-to-end validation, initialization, and result construction baseline |
+| `qsim/clifford_execution` | H/S on every qubit and a nearest-neighbour CZ chain; 16 through 2,048 qubits | Width scaling of tableau initialization and Clifford gate execution |
+| `qsim/clifford_depth` | 64 qubits; 1, 4, 16, or 64 repeated Clifford layers | Runtime growth with circuit depth at fixed width |
 | `qsim/repeated_measurement` | H followed by 8, 64, or 256 Z measurements of the same qubit | First stochastic measurement followed by deterministic measurements and workspace reuse |
-| `qsim/deterministic_measurement_width` | GHZ preparation and measurement at 16, 64, and 256 qubits | Width scaling across one stochastic and subsequent deterministic measurements |
+| `qsim/deterministic_measurement_width` | GHZ preparation and measurement at 16, 64, 256, 512, and 1,024 qubits | Width scaling across one stochastic and subsequent deterministic measurements |
 | `qsim/shot_aggregation` | GHZ preparation and measurement; 256 shots at 4, 16, 64 qubits | Multi-shot execution and aggregated classical outcomes |
 | `qsim/shot_result_mode` | 16-qubit GHZ workload; 256 shots | Detailed per-shot results versus aggregated counts |
 | `qsim/measurement_cache_comparison` | Repeated measurements (8/64/256) and GHZ measurement (16/64/256 qubits), both QSim revisions | Before/after comparison of deterministic measurement basis caching |

@@ -38,6 +38,9 @@ jobs:
       - name: Run all QSim benchmarks
         if: inputs.suite == 'all'
         run: cargo bench --bench qsim -- --noplot
+      - name: Generate cache comparison report
+        if: inputs.suite == 'cache-comparison'
+        run: python3 scripts/compare_criterion.py --output benchmark-analysis.md
       - name: Upload Criterion results and metadata
         uses: actions/upload-artifact@v4
         with:
@@ -45,5 +48,6 @@ jobs:
           path: |
             target/criterion/
             benchmark-metadata.txt
+            benchmark-analysis.md
           if-no-files-found: error
           retention-days: 30

@@ -220,6 +220,83 @@ fn bench_detailed_vs_aggregated(c: &mut Criterion) {
     group.finish();
 }
 
+
+fn bench_measurement_cache_comparison(c: &mut Criterion) {
+    let mut group = c.benchmark_group("qsim/measurement_cache_comparison");
+
+    for measurements in [8_u32, 64, 256] {
+        let circuit = repeated_measurement_circuit(measurements);
+        group.throughput(Throughput::Elements(measurements as u64));
+        group.bench_with_input(
+            BenchmarkId::new("cache_disabled", measurements),
+            &circuit,
+            |b, circuit| {
+                b.iter(|| {
+                    black_box(
+                        qsim_cache_disabled::StabilizerSimulator::run(
+                            black_box(circuit),
+                            black_box(SEED),
+                        )
+                        .unwrap(),
+                    )
+                });
+            },
+        );
+        group.bench_with_input(
+            BenchmarkId::new("cache_enabled", measurements),
+            &circuit,
+            |b, circuit| {
+                b.iter(|| {
+                    black_box(
+                        qsim_cache_enabled::StabilizerSimulator::run(
+                            black_box(circuit),
+                            black_box(SEED),
+                        )
+                        .unwrap(),
+                    )
+                });
+            },
+        );
+    }
+
+    for num_qubits in [16_u32, 64, 256] {
+        let circuit = ghz_measurement_circuit(num_qubits);
+        group.throughput(Throughput::Elements(num_qubits as u64));
+        group.bench_with_input(
+            BenchmarkId::new("cache_disabled_ghz", num_qubits),
+            &circuit,
+            |b, circuit| {
+                b.iter(|| {
+                    black_box(
+                        qsim_cache_disabled::StabilizerSimulator::run(
+                            black_box(circuit),
+                            black_box(SEED),
+                        )
+                        .unwrap(),
+                    )
+                });
+            },
+        );
+        group.bench_with_input(
+            BenchmarkId::new("cache_enabled_ghz", num_qubits),
+            &circuit,
+            |b, circuit| {
+                b.iter(|| {
+                    black_box(
+                        qsim_cache_enabled::StabilizerSimulator::run(
+                            black_box(circuit),
+                            black_box(SEED),
+                        )
+                        .unwrap(),
+                    )
+                });
+            },
+        );
+    }
+
+    group.finish();
+}
+
 criterion_group!(
     qsim_benches,
     bench_tableau_construction,
@@ -228,6 +305,7 @@ criterion_group!(
     bench_deterministic_measurement,
     bench_deterministic_measurement_width,
     bench_shot_aggregation,
-    bench_detailed_vs_aggregated
+    bench_detailed_vs_aggregated,
+    bench_measurement_cache_comparison
 );
 criterion_main!(qsim_benches);

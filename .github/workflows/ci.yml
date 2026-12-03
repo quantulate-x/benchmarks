@@ -25,3 +25,5 @@ jobs:
         run: cargo test --all-targets
       - name: Compile benchmark harnesses
         run: cargo check --benches
+      - name: Test Criterion report analysis
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'

@@ -64,6 +64,46 @@ fn ghz_measurement_circuit(num_qubits: u32) -> Circuit {
     circuit
 }
 
+
+fn bench_tableau_construction(c: &mut Criterion) {
+    let mut group = c.benchmark_group("qsim/tableau_construction");
+    for num_qubits in [16_u32, 64, 256, 512] {
+        group.throughput(Throughput::Elements(num_qubits as u64));
+        group.bench_with_input(
+            BenchmarkId::from_parameter(num_qubits),
+            &num_qubits,
+            |b, &num_qubits| {
+                b.iter(|| {
+                    black_box(
+                        StabilizerSimulator::new(black_box(num_qubits), black_box(SEED))
+                            .unwrap(),
+                    )
+                });
+            },
+        );
+    }
+    group.finish();
+}
+
+fn bench_empty_circuit_baseline(c: &mut Criterion) {
+    let mut group = c.benchmark_group("qsim/empty_circuit_baseline");
+    for num_qubits in [16_u32, 64, 256, 512] {
+        let circuit = Circuit::new(num_qubits);
+        group.bench_with_input(
+            BenchmarkId::from_parameter(num_qubits),
+            &circuit,
+            |b, circuit| {
+                b.iter(|| {
+                    black_box(
+                        StabilizerSimulator::run(black_box(circuit), black_box(SEED)).unwrap(),
+                    )
+                });
+            },
+        );
+    }
+    group.finish();
+}
+
 fn bench_clifford_execution(c: &mut Criterion) {
     let mut group = c.benchmark_group("qsim/clifford_execution");
     for num_qubits in [16_u32, 64, 256] {
@@ -164,6 +204,8 @@ fn bench_detailed_vs_aggregated(c: &mut Criterion) {
 
 criterion_group!(
     qsim_benches,
+    bench_tableau_construction,
+    bench_empty_circuit_baseline,
     bench_clifford_execution,
     bench_deterministic_measurement,
     bench_shot_aggregation,

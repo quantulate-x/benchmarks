@@ -64,7 +64,6 @@ fn ghz_measurement_circuit(num_qubits: u32) -> Circuit {
     circuit
 }
 
-
 fn bench_tableau_construction(c: &mut Criterion) {
     let mut group = c.benchmark_group("qsim/tableau_construction");
     for num_qubits in [16_u32, 64, 256, 512] {
@@ -75,8 +74,7 @@ fn bench_tableau_construction(c: &mut Criterion) {
             |b, &num_qubits| {
                 b.iter(|| {
                     black_box(
-                        StabilizerSimulator::new(black_box(num_qubits), black_box(SEED))
-                            .unwrap(),
+                        StabilizerSimulator::new(black_box(num_qubits), black_box(SEED)).unwrap(),
                     )
                 });
             },

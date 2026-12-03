@@ -142,6 +142,26 @@ fn bench_deterministic_measurement(c: &mut Criterion) {
     group.finish();
 }
 
+fn bench_deterministic_measurement_width(c: &mut Criterion) {
+    let mut group = c.benchmark_group("qsim/deterministic_measurement_width");
+    for num_qubits in [16_u32, 64, 256] {
+        let circuit = ghz_measurement_circuit(num_qubits);
+        group.throughput(Throughput::Elements(num_qubits as u64));
+        group.bench_with_input(
+            BenchmarkId::from_parameter(num_qubits),
+            &circuit,
+            |b, circuit| {
+                b.iter(|| {
+                    black_box(
+                        StabilizerSimulator::run(black_box(circuit), black_box(SEED)).unwrap(),
+                    )
+                });
+            },
+        );
+    }
+    group.finish();
+}
+
 fn bench_shot_aggregation(c: &mut Criterion) {
     let mut group = c.benchmark_group("qsim/shot_aggregation");
     for num_qubits in [4_u32, 16, 64] {
@@ -206,6 +226,7 @@ criterion_group!(
     bench_empty_circuit_baseline,
     bench_clifford_execution,
     bench_deterministic_measurement,
+    bench_deterministic_measurement_width,
     bench_shot_aggregation,
     bench_detailed_vs_aggregated
 );

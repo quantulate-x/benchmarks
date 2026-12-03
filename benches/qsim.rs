@@ -1,6 +1,6 @@
 use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
-use quantulatex_qci::{Circuit, Control, Gate, GateOperation, Operation};
 use qsim_cache_enabled::StabilizerSimulator;
+use quantulatex_qci::{Circuit, Control, Gate, GateOperation, Operation};
 
 const SEED: u64 = 0x5153_494D_4245_4E43;
 

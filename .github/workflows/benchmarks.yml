@@ -2,6 +2,15 @@ name: Run benchmarks
 
 on:
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Benchmark suite to execute
+        required: true
+        type: choice
+        default: cache-comparison
+        options:
+          - cache-comparison
+          - all
 
 permissions:
   contents: read
@@ -9,7 +18,7 @@ permissions:
 jobs:
   qsim:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -17,17 +26,22 @@ jobs:
       - name: Record source revisions
         run: |
           echo "Benchmark repository: $(git rev-parse HEAD)" | tee benchmark-metadata.txt
-          echo "QSim revision: $(grep 'quantulatex-qsim' Cargo.toml)" | tee -a benchmark-metadata.txt
+          echo "QSim revisions:" | tee -a benchmark-metadata.txt
+          grep 'quantulatex-qsim' Cargo.toml | tee -a benchmark-metadata.txt
           rustc --version | tee -a benchmark-metadata.txt
           cargo --version | tee -a benchmark-metadata.txt
           uname -a | tee -a benchmark-metadata.txt
           lscpu | tee -a benchmark-metadata.txt
-      - name: Run QSim Criterion benchmarks
+      - name: Run focused measurement-cache comparison
+        if: inputs.suite == 'cache-comparison'
+        run: cargo bench --bench qsim -- measurement_cache_comparison --noplot
+      - name: Run all QSim benchmarks
+        if: inputs.suite == 'all'
         run: cargo bench --bench qsim -- --noplot
       - name: Upload Criterion results and metadata
         uses: actions/upload-artifact@v4
         with:
-          name: qsim-criterion-${{ github.sha }}
+          name: qsim-criterion-${{ github.sha }}-${{ inputs.suite }}
           path: |
             target/criterion/
             benchmark-metadata.txt

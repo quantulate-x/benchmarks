@@ -34,6 +34,7 @@ directly equivalent.
 | `qsim/empty_circuit_baseline` | Run an empty circuit at 16, 64, 256, and 512 qubits | End-to-end validation, initialization, and result construction baseline |
 | `qsim/clifford_execution` | H/S on every qubit and a nearest-neighbour CZ chain; 16, 64, 256 qubits | Tableau initialization and Clifford gate execution |
 | `qsim/repeated_measurement` | H followed by 8, 64, or 256 Z measurements of the same qubit | First stochastic measurement followed by deterministic measurements and workspace reuse |
+| `qsim/deterministic_measurement_width` | GHZ preparation and measurement at 16, 64, and 256 qubits | Width scaling across one stochastic and subsequent deterministic measurements |
 | `qsim/shot_aggregation` | GHZ preparation and measurement; 256 shots at 4, 16, 64 qubits | Multi-shot execution and aggregated classical outcomes |
 | `qsim/shot_result_mode` | 16-qubit GHZ workload; 256 shots | Detailed per-shot results versus aggregated counts |
 

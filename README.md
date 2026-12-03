@@ -30,14 +30,21 @@ directly equivalent.
 
 | Suite | Workload | What it measures |
 | --- | --- | --- |
+| `qsim/tableau_construction` | Construct and drop a simulator at 16, 64, 256, and 512 qubits | Tableau and measurement-workspace allocation/initialization |
+| `qsim/empty_circuit_baseline` | Run an empty circuit at 16, 64, 256, and 512 qubits | End-to-end validation, initialization, and result construction baseline |
 | `qsim/clifford_execution` | H/S on every qubit and a nearest-neighbour CZ chain; 16, 64, 256 qubits | Tableau initialization and Clifford gate execution |
 | `qsim/repeated_measurement` | H followed by 8, 64, or 256 Z measurements of the same qubit | First stochastic measurement followed by deterministic measurements and workspace reuse |
 | `qsim/shot_aggregation` | GHZ preparation and measurement; 256 shots at 4, 16, 64 qubits | Multi-shot execution and aggregated classical outcomes |
 | `qsim/shot_result_mode` | 16-qubit GHZ workload; 256 shots | Detailed per-shot results versus aggregated counts |
 
 These are workload-specific measurements, not universal performance claims.
-The Clifford workload does not characterize non-Clifford simulation, and the
-GHZ workload has a particularly small number of distinct measurement outcomes.
+The constructor benchmark includes allocation and destruction. The empty-circuit
+benchmark still includes QCI validation and result construction; it is an
+end-to-end baseline, not a direct measurement of an internal function. Do not
+subtract its result mechanically from another benchmark and interpret the
+remainder as pure gate time. The Clifford workload does not characterize
+non-Clifford simulation, and the GHZ workload has a particularly small number
+of distinct measurement outcomes.
 
 ## CI
 

@@ -8,6 +8,7 @@ individual implementation repositories.
 
 - **QSim CPU stabilizer backend** — Clifford width/depth scaling, repeated Z
   measurement, multi-shot aggregation, and detailed-result versus aggregated-count APIs.
+- **QCI representation boundary** — direct in-process validation versus explicit JSON encode, decode, and round-trip costs.
 
 QSim dependencies are pinned to immutable Git commits in `Cargo.toml`. The
 main workload suites use the current QSim revision. The measurement-cache
@@ -24,6 +25,7 @@ Requirements: a stable Rust toolchain.
 
 ```sh
 cargo bench --bench qsim
+cargo bench --bench qci
 ```
 
 Criterion stores local measurements under `target/criterion/`. Compare runs
@@ -35,6 +37,7 @@ directly equivalent.
 
 | Suite | Workload | What it measures |
 | --- | --- | --- |
+| `qci/in_process_vs_json_boundary` | 16, 256, and 2,048 one-qubit gates | Direct typed validation versus JSON encode, decode-plus-validation, and full round-trip costs |
 | `qsim/tableau_construction` | Construct and drop a simulator at 16 through 4,096 qubits | Tableau and measurement-workspace allocation/initialization |
 | `qsim/empty_circuit_baseline` | Run an empty circuit at 16 through 4,096 qubits | End-to-end validation, initialization, and result construction baseline |
 | `qsim/clifford_execution` | H/S on every qubit and a nearest-neighbour CZ chain; 16 through 2,048 qubits | Width scaling of tableau initialization and Clifford gate execution |
@@ -64,7 +67,7 @@ a stable basis for performance comparisons.
 
 Use the **Run benchmarks** workflow when a timing sample is needed. The default
 `cache-comparison` suite runs only the before/after measurement-cache workloads;
-select `all` to run every QSim suite. The focused run also generates
+select `qci` to run the QCI boundary-cost suite, or `all` to run every QSim and QCI suite. The focused run also generates
 `benchmark-analysis.md` from Criterion's `mean` estimates and includes it in the
 artifact. The report shows mean timings, speedup ratios, and conservative
 interval arithmetic over each estimate's confidence interval. That interval is

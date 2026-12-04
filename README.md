@@ -70,8 +70,9 @@ has a particularly small number of distinct measurement outcomes.
 ## CI
 
 Pushes and pull requests run formatting, linting, tests, and
-compilation of the public CPU benchmark harnesses. The isolated QCUDA package
-receives a formatting check but is compiled and timed on a CUDA-capable machine.
+compilation of the public CPU benchmark harnesses. The isolated QCUDA package receives formatting and CUDA-feature benchmark-harness
+compilation checks without requiring a GPU. Execution and timing remain local/manual
+on a CUDA-capable machine.
 Actual QCUDA timing runs are local/manual because standard shared CI machines
 do not provide a CUDA device and are not a stable basis for performance
 comparisons.

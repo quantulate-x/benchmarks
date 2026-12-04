@@ -1,7 +1,7 @@
-# Quantulatex Benchmarks
+# Quantulate-X Benchmarks
 
 A dedicated repository for reproducible performance measurements across the
-Quantulatex toolchain. Benchmark harnesses live here rather than inside the
+Quantulate-X toolchain. Benchmark harnesses live here rather than inside the
 individual implementation repositories.
 
 ## Current targets

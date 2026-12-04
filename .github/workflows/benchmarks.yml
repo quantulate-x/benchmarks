@@ -11,6 +11,7 @@ on:
         options:
           - cache-comparison
           - qci
+          - qsim
           - all
 
 permissions:
@@ -40,6 +41,9 @@ jobs:
       - name: Run QCI boundary benchmarks
         if: inputs.suite == 'qci'
         run: cargo bench --bench qci -- --noplot
+      - name: Run QSim benchmarks
+        if: inputs.suite == 'qsim'
+        run: cargo bench --bench qsim -- --noplot
       - name: Run all QSim and QCI benchmarks
         if: inputs.suite == 'all'
         run: |

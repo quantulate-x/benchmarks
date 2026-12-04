@@ -28,13 +28,15 @@ On a CUDA-capable NVIDIA machine with a compatible driver and NVRTC runtime,
 run the optional QCUDA suite:
 
 ```sh
-cargo bench --bench qcuda --features qcuda
+cargo bench --manifest-path qcuda/Cargo.toml --bench qcuda
 ```
 
-This GPU suite is intentionally local-only; the standard GitHub-hosted CI
-runner does not provide a CUDA device. It first checks GPU output against the
-QSim CPU reference before timing. It separates backend initialization from
-steady-state end-to-end execution.
+The GPU-only suite is isolated in `qcuda/Cargo.toml` so the main benchmark
+package does not acquire a mandatory or private QCUDA dependency. It is
+intentionally local-only; the standard GitHub-hosted CI runner does not
+provide a CUDA device. It checks GPU output against the QSim CPU reference
+before timing, and separates backend initialization from steady-state
+end-to-end execution.
 
 Criterion stores local measurements under `target/criterion/`. Compare runs
 on the same machine, with the same toolchain, power profile, and background
@@ -67,8 +69,9 @@ has a particularly small number of distinct measurement outcomes.
 
 ## CI
 
-Pushes and pull requests run formatting, linting, tests, and benchmark
-compilation, including compile-only validation of the optional QCUDA harness.
+Pushes and pull requests run formatting, linting, tests, and
+compilation of the public CPU benchmark harnesses. The isolated QCUDA package
+receives a formatting check but is compiled and timed on a CUDA-capable machine.
 Actual QCUDA timing runs are local/manual because standard shared CI machines
 do not provide a CUDA device and are not a stable basis for performance
 comparisons.

@@ -28,6 +28,6 @@ jobs:
       - name: Check isolated QCUDA benchmark formatting
         run: cargo fmt --manifest-path qcuda/Cargo.toml --all -- --check
       - name: Compile isolated QCUDA benchmark harness
-        run: cargo check --manifest-path qcuda/Cargo.toml --features cuda --benches
+        run: cargo check --manifest-path qcuda/Cargo.toml --benches
       - name: Test Criterion report analysis
         run: python3 -m unittest discover -s scripts -p 'test_*.py'

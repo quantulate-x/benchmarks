@@ -25,5 +25,7 @@ jobs:
         run: cargo test --all-targets
       - name: Compile benchmark harnesses
         run: cargo check --benches
+      - name: Check isolated QCUDA benchmark formatting
+        run: cargo fmt --manifest-path qcuda/Cargo.toml --all -- --check
       - name: Test Criterion report analysis
         run: python3 -m unittest discover -s scripts -p 'test_*.py'

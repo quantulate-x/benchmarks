@@ -13,17 +13,15 @@ fn circuit_with_gates(num_qubits: u32, gate_count: usize) -> Circuit {
 }
 
 fn bench_qci_boundary_costs(c: &mut Criterion) {
-    let mut group = c.benchmark_group("qci/in_process_vs_json_boundary");
+    let mut group = c.benchmark_group("qci/in_process_vs_archive_boundary");
 
     for gate_count in [16_usize, 256, 2048] {
         let circuit = circuit_with_gates(64, gate_count);
-        let json = circuit.to_json().expect("benchmark circuit should encode");
         let archive = circuit
             .to_archive()
             .expect("benchmark circuit should archive");
         eprintln!(
-            "QCI size gate_count={gate_count}: json_bytes={}, rkyv_bytes={}",
-            json.len(),
+            "QCI size gate_count={gate_count}: rkyv_bytes={}",
             archive.len()
         );
 
@@ -33,30 +31,6 @@ fn bench_qci_boundary_costs(c: &mut Criterion) {
             &circuit,
             |b, circuit| {
                 b.iter(|| black_box(circuit).validate().unwrap());
-            },
-        );
-        group.bench_with_input(
-            BenchmarkId::new("json_encode", gate_count),
-            &circuit,
-            |b, circuit| {
-                b.iter(|| black_box(circuit).to_json().unwrap());
-            },
-        );
-        group.bench_with_input(
-            BenchmarkId::new("json_decode_and_validate", gate_count),
-            &json,
-            |b, json| {
-                b.iter(|| Circuit::from_json(black_box(json)).unwrap());
-            },
-        );
-        group.bench_with_input(
-            BenchmarkId::new("json_round_trip", gate_count),
-            &circuit,
-            |b, circuit| {
-                b.iter(|| {
-                    let encoded = black_box(circuit).to_json().unwrap();
-                    black_box(Circuit::from_json(black_box(&encoded)).unwrap())
-                });
             },
         );
         group.bench_with_input(

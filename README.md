@@ -69,19 +69,21 @@ has a particularly small number of distinct measurement outcomes.
 
 ## CI
 
-Pushes and pull requests run formatting, linting, tests, and
-compilation of the public CPU benchmark harnesses. The isolated QCUDA package receives formatting and CUDA-feature benchmark-harness
-compilation checks without requiring a GPU. Execution and timing remain local/manual
-on a CUDA-capable machine.
-Actual QCUDA timing runs are local/manual because standard shared CI machines
-do not provide a CUDA device and are not a stable basis for performance
+Pushes and pull requests run formatting, linting, tests, and compilation of the
+public CPU benchmark harnesses. The isolated QCUDA package receives formatting
+and CUDA-feature benchmark-harness compilation checks without requiring a GPU.
+GPU execution and timing remain local/manual because standard shared CI runners
+do not provide CUDA devices and are not a stable basis for performance
 comparisons.
 
-Use the **Run benchmarks** workflow when a timing sample is needed. Select
-`qci` to run the QCI archive-boundary suite, `qsim` to run the QSim suite, or
-`all` to run both. Record the QSim revision, benchmark repository revision,
-Rust toolchain, runner information, and workflow URL when publishing or
-comparing results.
+Use the **Run benchmarks** workflow when a timing sample is needed:
+- `cache-comparison` runs the focused measurement-cache comparison.
+- `qci` runs the QCI archive-boundary suite.
+- `qsim` runs the QSim suite.
+- `all` runs both the QSim and QCI suites.
+
+Record the QSim revision, benchmark repository revision, Rust toolchain, runner
+information, and workflow URL when publishing or comparing results.
 
 ## Result interpretation
 

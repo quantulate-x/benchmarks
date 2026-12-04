@@ -19,3 +19,9 @@ harness = false
 [[bench]]
 name = "qci"
 harness = false
+
+# Historical QSim benchmark revisions still reference the former organization URL.
+# Redirect that source to the canonical repository so Cargo does not load duplicate
+# copies of the same QCI revision under two Git source identities.
+[patch."https://github.com/quantulatex/qci"]
+quantulatex-qci = { git = "https://github.com/quantulate-x/qci", rev = "7b0a01df555b482883e7c4113baca74a2b8fdd4e" }

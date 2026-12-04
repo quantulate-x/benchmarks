@@ -14,3 +14,7 @@ qsim_current = { package = "quantulatex-qsim", git = "https://github.com/quantul
 [[bench]]
 name = "qsim"
 harness = false
+
+[[bench]]
+name = "qci"
+harness = false

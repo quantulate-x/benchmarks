@@ -7,9 +7,6 @@ publish = false
 [dev-dependencies]
 criterion = "0.5"
 quantulatex-qci = { git = "https://github.com/quantulate-x/qci", rev = "1355d49391b1645e9fa21999cbbac7b3230c1096", features = ["json", "archive"] }
-qci_legacy = { package = "quantulatex-qci", git = "https://github.com/quantulate-x/qci", rev = "7b0a01df555b482883e7c4113baca74a2b8fdd4e" }
-qsim_cache_disabled = { package = "quantulatex-qsim", git = "https://github.com/quantulate-x/qsim", rev = "c4d11f9c31aa01885179c0289427010101d5581e" }
-qsim_cache_enabled = { package = "quantulatex-qsim", git = "https://github.com/quantulate-x/qsim", rev = "0e35c4b1cc39cacf3801a80aa73060868816e948" }
 qsim_current = { package = "quantulatex-qsim", git = "https://github.com/quantulate-x/qsim", rev = "7b4684803f740fd067e4a26523fff8634f57bffc" }
 
 [[bench]]
@@ -19,9 +16,3 @@ harness = false
 [[bench]]
 name = "qci"
 harness = false
-
-# Historical QSim benchmark revisions still reference the former organization URL.
-# Redirect that source to the canonical repository so Cargo does not load duplicate
-# copies of the same QCI revision under two Git source identities.
-[patch."https://github.com/quantulatex/qci"]
-quantulatex-qci = { git = "https://github.com/quantulate-x/qci", rev = "7b0a01df555b482883e7c4113baca74a2b8fdd4e" }

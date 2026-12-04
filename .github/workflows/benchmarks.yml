@@ -28,7 +28,7 @@ jobs:
         run: |
           echo "Benchmark repository: $(git rev-parse HEAD)" | tee benchmark-metadata.txt
           echo "QSim revisions:" | tee -a benchmark-metadata.txt
-          grep -E 'quantulatex-(qci|qsim)' Cargo.toml | tee -a benchmark-metadata.txt
+          grep -E 'quantulate-x-(qci|qsim|qcuda)' Cargo.toml | tee -a benchmark-metadata.txt
           rustc --version | tee -a benchmark-metadata.txt
           cargo --version | tee -a benchmark-metadata.txt
           uname -a | tee -a benchmark-metadata.txt
@@ -53,7 +53,7 @@ jobs:
       - name: Upload Criterion results and metadata
         uses: actions/upload-artifact@v4
         with:
-          name: quantulatex-criterion-${{ github.sha }}-${{ inputs.suite }}
+          name: quantulate-x-criterion-${{ github.sha }}-${{ inputs.suite }}
           path: |
             target/criterion/
             benchmark-metadata.txt

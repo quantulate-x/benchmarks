@@ -28,7 +28,8 @@ jobs:
         run: |
           echo "Benchmark repository: $(git rev-parse HEAD)" | tee benchmark-metadata.txt
           echo "QSim revisions:" | tee -a benchmark-metadata.txt
-          grep -E 'quantulate-x-(qci|qsim|qcuda)' Cargo.toml | tee -a benchmark-metadata.txt
+          grep -E 'quantulate-x-(qci|qsim)' Cargo.toml | tee -a benchmark-metadata.txt
+          grep -E 'quantulate-x-qcuda' qcuda/Cargo.toml | tee -a benchmark-metadata.txt
           rustc --version | tee -a benchmark-metadata.txt
           cargo --version | tee -a benchmark-metadata.txt
           uname -a | tee -a benchmark-metadata.txt

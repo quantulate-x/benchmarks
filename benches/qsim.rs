@@ -1,8 +1,4 @@
 use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
-use qci_legacy::{
-    Circuit as LegacyCircuit, Control as LegacyControl, Gate as LegacyGate,
-    GateOperation as LegacyGateOperation, Operation as LegacyOperation,
-};
 use qsim_current::StabilizerSimulator;
 use quantulatex_qci::{Circuit, Control, Gate, GateOperation, Operation};
 
@@ -251,130 +247,6 @@ fn bench_detailed_vs_aggregated(c: &mut Criterion) {
     group.finish();
 }
 
-fn legacy_gate(gate: LegacyGate, targets: Vec<u32>) -> LegacyOperation {
-    LegacyOperation::Gate(LegacyGateOperation::new(gate, targets))
-}
-
-fn legacy_controlled_x(control: u32, target: u32) -> LegacyOperation {
-    let mut operation = LegacyGateOperation::new(LegacyGate::X, vec![target]);
-    operation.controls.push(LegacyControl {
-        qubit: control,
-        value: true,
-    });
-    LegacyOperation::Gate(operation)
-}
-
-fn legacy_repeated_measurement_circuit(measurements: u32) -> LegacyCircuit {
-    let mut circuit = LegacyCircuit::new(1);
-    circuit.num_clbits = measurements;
-    circuit.operations.push(legacy_gate(LegacyGate::H, vec![0]));
-    for target in 0..measurements {
-        circuit.operations.push(LegacyOperation::Measure {
-            qubit: 0,
-            target,
-            op_id: None,
-        });
-    }
-    circuit
-}
-
-fn legacy_ghz_measurement_circuit(num_qubits: u32) -> LegacyCircuit {
-    let mut circuit = LegacyCircuit::new(num_qubits);
-    circuit.num_clbits = num_qubits;
-    if num_qubits > 0 {
-        circuit.operations.push(legacy_gate(LegacyGate::H, vec![0]));
-        for target in 1..num_qubits {
-            circuit
-                .operations
-                .push(legacy_controlled_x(target - 1, target));
-        }
-        for qubit in 0..num_qubits {
-            circuit.operations.push(LegacyOperation::Measure {
-                qubit,
-                target: qubit,
-                op_id: None,
-            });
-        }
-    }
-    circuit
-}
-
-fn bench_measurement_cache_comparison(c: &mut Criterion) {
-    let mut group = c.benchmark_group("qsim/measurement_cache_comparison");
-
-    for measurements in [8_u32, 64, 256] {
-        let circuit = legacy_repeated_measurement_circuit(measurements);
-        group.throughput(Throughput::Elements(measurements as u64));
-        group.bench_with_input(
-            BenchmarkId::new("cache_disabled", measurements),
-            &circuit,
-            |b, circuit| {
-                b.iter(|| {
-                    black_box(
-                        qsim_cache_disabled::StabilizerSimulator::run(
-                            black_box(circuit),
-                            black_box(SEED),
-                        )
-                        .unwrap(),
-                    )
-                });
-            },
-        );
-        group.bench_with_input(
-            BenchmarkId::new("cache_enabled", measurements),
-            &circuit,
-            |b, circuit| {
-                b.iter(|| {
-                    black_box(
-                        qsim_cache_enabled::StabilizerSimulator::run(
-                            black_box(circuit),
-                            black_box(SEED),
-                        )
-                        .unwrap(),
-                    )
-                });
-            },
-        );
-    }
-
-    for num_qubits in [16_u32, 64, 256] {
-        let circuit = legacy_ghz_measurement_circuit(num_qubits);
-        group.throughput(Throughput::Elements(num_qubits as u64));
-        group.bench_with_input(
-            BenchmarkId::new("cache_disabled_ghz", num_qubits),
-            &circuit,
-            |b, circuit| {
-                b.iter(|| {
-                    black_box(
-                        qsim_cache_disabled::StabilizerSimulator::run(
-                            black_box(circuit),
-                            black_box(SEED),
-                        )
-                        .unwrap(),
-                    )
-                });
-            },
-        );
-        group.bench_with_input(
-            BenchmarkId::new("cache_enabled_ghz", num_qubits),
-            &circuit,
-            |b, circuit| {
-                b.iter(|| {
-                    black_box(
-                        qsim_cache_enabled::StabilizerSimulator::run(
-                            black_box(circuit),
-                            black_box(SEED),
-                        )
-                        .unwrap(),
-                    )
-                });
-            },
-        );
-    }
-
-    group.finish();
-}
-
 criterion_group!(
     qsim_benches,
     bench_tableau_construction,
@@ -384,7 +256,6 @@ criterion_group!(
     bench_deterministic_measurement,
     bench_deterministic_measurement_width,
     bench_shot_aggregation,
-    bench_detailed_vs_aggregated,
-    bench_measurement_cache_comparison
+    bench_detailed_vs_aggregated
 );
 criterion_main!(qsim_benches);

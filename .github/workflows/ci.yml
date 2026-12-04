@@ -25,5 +25,7 @@ jobs:
         run: cargo test --all-targets
       - name: Compile benchmark harnesses
         run: cargo check --benches
+      - name: Compile optional QCUDA benchmark harness
+        run: cargo check --bench qcuda --features qcuda
       - name: Test Criterion report analysis
         run: python3 -m unittest discover -s scripts -p 'test_*.py'

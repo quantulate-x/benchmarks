@@ -4,10 +4,16 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
+[features]
+qcuda = ["dep:quantulate-x-qcuda"]
+
+[dependencies]
+quantulate-x-qcuda = { git = "https://github.com/quantulate-x/qcuda", rev = "367d3aab7ce9c7cde5aff3c53ba2fb76d1c3d21b", features = ["cuda"], optional = true }
+
 [dev-dependencies]
 criterion = "0.5"
 quantulate-x-qci = { git = "https://github.com/quantulate-x/qci", rev = "b2e271783bd74fdbdab45001892e1e78ffbc14de", features = ["archive"] }
-quantulate-x-qsim = { git = "https://github.com/quantulate-x/qsim", rev = "2e501a77103ecf2510d27c8d99c76ac04f661f76" }
+quantulate-x-qsim = { git = "https://github.com/quantulate-x/qsim", rev = "251b7bd139fe17531d204d025a7e97f5358f8c30" }
 
 [[bench]]
 name = "qsim"
@@ -16,3 +22,8 @@ harness = false
 [[bench]]
 name = "qci"
 harness = false
+
+[[bench]]
+name = "qcuda"
+harness = false
+required-features = ["qcuda"]

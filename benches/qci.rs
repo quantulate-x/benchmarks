@@ -1,0 +1,60 @@
+use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
+use quantulatex_qci::{Circuit, Gate, GateOperation, Operation};
+
+fn circuit_with_gates(num_qubits: u32, gate_count: usize) -> Circuit {
+    let mut circuit = Circuit::new(num_qubits);
+    for index in 0..gate_count {
+        let qubit = (index as u32) % num_qubits;
+        circuit
+            .operations
+            .push(Operation::Gate(GateOperation::new(Gate::H, vec![qubit])));
+    }
+    circuit
+}
+
+fn bench_qci_boundary_costs(c: &mut Criterion) {
+    let mut group = c.benchmark_group("qci/in_process_vs_json_boundary");
+
+    for gate_count in [16_usize, 256, 2048] {
+        let circuit = circuit_with_gates(64, gate_count);
+        let json = circuit.to_json().expect("benchmark circuit should encode");
+
+        group.throughput(Throughput::Elements(gate_count as u64));
+        group.bench_with_input(
+            BenchmarkId::new("direct_in_process_validation", gate_count),
+            &circuit,
+            |b, circuit| {
+                b.iter(|| black_box(circuit).validate().unwrap());
+            },
+        );
+        group.bench_with_input(
+            BenchmarkId::new("json_encode", gate_count),
+            &circuit,
+            |b, circuit| {
+                b.iter(|| black_box(circuit).to_json().unwrap());
+            },
+        );
+        group.bench_with_input(
+            BenchmarkId::new("json_decode_and_validate", gate_count),
+            &json,
+            |b, json| {
+                b.iter(|| Circuit::from_json(black_box(json)).unwrap());
+            },
+        );
+        group.bench_with_input(
+            BenchmarkId::new("json_round_trip", gate_count),
+            &circuit,
+            |b, circuit| {
+                b.iter(|| {
+                    let encoded = black_box(circuit).to_json().unwrap();
+                    black_box(Circuit::from_json(black_box(&encoded)).unwrap())
+                });
+            },
+        );
+    }
+
+    group.finish();
+}
+
+criterion_group!(qci_benches, bench_qci_boundary_costs);
+criterion_main!(qci_benches);

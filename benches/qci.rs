@@ -18,6 +18,12 @@ fn bench_qci_boundary_costs(c: &mut Criterion) {
     for gate_count in [16_usize, 256, 2048] {
         let circuit = circuit_with_gates(64, gate_count);
         let json = circuit.to_json().expect("benchmark circuit should encode");
+        let archive = circuit.to_archive().expect("benchmark circuit should archive");
+        eprintln!(
+            "QCI size gate_count={gate_count}: json_bytes={}, rkyv_bytes={}",
+            json.len(),
+            archive.len()
+        );
 
         group.throughput(Throughput::Elements(gate_count as u64));
         group.bench_with_input(
@@ -48,6 +54,40 @@ fn bench_qci_boundary_costs(c: &mut Criterion) {
                 b.iter(|| {
                     let encoded = black_box(circuit).to_json().unwrap();
                     black_box(Circuit::from_json(black_box(&encoded)).unwrap())
+                });
+            },
+        );
+        group.bench_with_input(
+            BenchmarkId::new("rkyv_encode", gate_count),
+            &circuit,
+            |b, circuit| {
+                b.iter(|| black_box(circuit).to_archive().unwrap());
+            },
+        );
+        group.bench_with_input(
+            BenchmarkId::new("rkyv_validated_zero_copy_access", gate_count),
+            &archive,
+            |b, archive| {
+                b.iter(|| {
+                    let view = Circuit::archive_view(black_box(archive.as_ref())).unwrap();
+                    black_box(view.circuit().operations.len())
+                });
+            },
+        );
+        group.bench_with_input(
+            BenchmarkId::new("rkyv_decode_and_validate", gate_count),
+            &archive,
+            |b, archive| {
+                b.iter(|| Circuit::from_archive(black_box(archive.as_ref())).unwrap());
+            },
+        );
+        group.bench_with_input(
+            BenchmarkId::new("rkyv_round_trip", gate_count),
+            &circuit,
+            |b, circuit| {
+                b.iter(|| {
+                    let encoded = black_box(circuit).to_archive().unwrap();
+                    black_box(Circuit::from_archive(black_box(encoded.as_ref())).unwrap())
                 });
             },
         );

@@ -8,7 +8,7 @@ individual implementation repositories.
 
 - **QSim CPU stabilizer backend** — Clifford width/depth scaling, repeated Z
   measurement, multi-shot aggregation, and detailed-result versus aggregated-count APIs.
-- **QCI representation boundary** — direct in-process validation versus explicit JSON encode, decode, and round-trip costs.
+- **QCI representation boundary** — direct in-process validation versus JSON and rkyv encode, validated zero-copy access, decode, and round-trip costs; archive and JSON byte sizes are emitted for each circuit size.
 
 QSim dependencies are pinned to immutable Git commits in `Cargo.toml`. The
 main workload suites use the current QSim revision. The measurement-cache
@@ -37,7 +37,7 @@ directly equivalent.
 
 | Suite | Workload | What it measures |
 | --- | --- | --- |
-| `qci/in_process_vs_json_boundary` | 16, 256, and 2,048 one-qubit gates | Direct typed validation versus JSON encode, decode-plus-validation, and full round-trip costs |
+| `qci/in_process_vs_json_boundary` | 16, 256, and 2,048 one-qubit gates | Direct typed validation; JSON encode/decode/round-trip; rkyv encode, validated zero-copy access, decode-plus-validation, and round-trip. Archive and JSON byte sizes are printed for each workload |
 | `qsim/tableau_construction` | Construct and drop a simulator at 16 through 4,096 qubits | Tableau and measurement-workspace allocation/initialization |
 | `qsim/empty_circuit_baseline` | Run an empty circuit at 16 through 4,096 qubits | End-to-end validation, initialization, and result construction baseline |
 | `qsim/clifford_execution` | H/S on every qubit and a nearest-neighbour CZ chain; 16 through 2,048 qubits | Width scaling of tableau initialization and Clifford gate execution |

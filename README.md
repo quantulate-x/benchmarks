@@ -24,6 +24,18 @@ cargo bench --bench qsim
 cargo bench --bench qci
 ```
 
+On a CUDA-capable NVIDIA machine with a compatible driver and NVRTC runtime,
+run the optional QCUDA suite:
+
+```sh
+cargo bench --bench qcuda --features qcuda
+```
+
+This GPU suite is intentionally local-only; the standard GitHub-hosted CI
+runner does not provide a CUDA device. It first checks GPU output against the
+QSim CPU reference before timing. It separates backend initialization from
+steady-state end-to-end execution.
+
 Criterion stores local measurements under `target/criterion/`. Compare runs
 on the same machine, with the same toolchain, power profile, and background
 load. Do not compare absolute timings from different machines as if they were
@@ -42,6 +54,9 @@ directly equivalent.
 | `qsim/deterministic_measurement_width` | GHZ preparation and measurement at 16 through 1,024 qubits | Width scaling across stochastic and deterministic measurements |
 | `qsim/shot_aggregation` | 256 shots at 4, 16, and 64 qubits | Multi-shot execution and aggregated classical outcomes |
 | `qsim/shot_result_mode` | 16-qubit GHZ workload; 256 shots | Detailed per-shot results versus aggregated counts |
+| `qcuda/backend_initialization` | CUDA device 0 | CUDA context creation and NVRTC kernel compilation |
+| `qcuda/statevector_end_to_end` | 10, 14, 18, and 20 qubits | Full QCUDA request execution including validation, host/device transfer, gate launches, and result copy |
+| `qcuda/cpu_reference_statevector` | Same circuit family and widths | QSim CPU reference runtime for comparison |
 
 These are workload-specific measurements, not universal performance claims.
 The constructor benchmark includes allocation and destruction. The empty-circuit
@@ -53,8 +68,10 @@ has a particularly small number of distinct measurement outcomes.
 ## CI
 
 Pushes and pull requests run formatting, linting, tests, and benchmark
-compilation. Actual timing runs are manual because shared CI machines are not
-a stable basis for performance comparisons.
+compilation, including compile-only validation of the optional QCUDA harness.
+Actual QCUDA timing runs are local/manual because standard shared CI machines
+do not provide a CUDA device and are not a stable basis for performance
+comparisons.
 
 Use the **Run benchmarks** workflow when a timing sample is needed. Select
 `qci` to run the QCI archive-boundary suite, `qsim` to run the QSim suite, or

@@ -1,13 +1,13 @@
 [package]
-name = "quantulatex-benchmarks"
+name = "quantulate-x-benchmarks"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dev-dependencies]
 criterion = "0.5"
-quantulatex-qci = { git = "https://github.com/quantulate-x/qci", rev = "06f919942d747a76383325080a0ad08300fb6c83", features = ["archive"] }
-qsim_current = { package = "quantulatex-qsim", git = "https://github.com/quantulate-x/qsim", rev = "49fc1c8df9760abbfe37ed3d3d51b6163a864cef" }
+quantulate-x-qci = { git = "https://github.com/quantulate-x/qci", rev = "06f919942d747a76383325080a0ad08300fb6c83", features = ["archive"] }
+quantulate-x-qsim = {, git = "https://github.com/quantulate-x/qsim", rev = "49fc1c8df9760abbfe37ed3d3d51b6163a864cef" }
 
 [[bench]]
 name = "qsim"

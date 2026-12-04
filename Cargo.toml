@@ -6,7 +6,7 @@ publish = false
 
 [dev-dependencies]
 criterion = "0.5"
-quantulatex-qci = { git = "https://github.com/quantulatex/qci", rev = "ecc8b4c8e874e8e3f9f592285b657e7d82db212e", features = ["json", "archive"] }
+quantulatex-qci = { git = "https://github.com/quantulatex/qci", rev = "2c44f382630dcd9424ed4f8b6df79d45193745fa", features = ["json", "archive"] }
 qci_legacy = { package = "quantulatex-qci", git = "https://github.com/quantulatex/qci", rev = "7b0a01df555b482883e7c4113baca74a2b8fdd4e" }
 qsim_cache_disabled = { package = "quantulatex-qsim", git = "https://github.com/quantulatex/qsim", rev = "c4d11f9c31aa01885179c0289427010101d5581e" }
 qsim_cache_enabled = { package = "quantulatex-qsim", git = "https://github.com/quantulatex/qsim", rev = "0e35c4b1cc39cacf3801a80aa73060868816e948" }

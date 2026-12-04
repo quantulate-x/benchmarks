@@ -7,7 +7,7 @@ publish = false
 [dev-dependencies]
 criterion = "0.5"
 quantulate-x-qci = { git = "https://github.com/quantulate-x/qci", rev = "b2e271783bd74fdbdab45001892e1e78ffbc14de", features = ["archive"] }
-quantulate-x-qsim = { git = "https://github.com/quantulate-x/qsim", rev = "0431aeb9e8026c7c07f0777e3d8279380cbbaec1" }
+quantulate-x-qsim = { git = "https://github.com/quantulate-x/qsim", rev = "2e501a77103ecf2510d27c8d99c76ac04f661f76" }
 
 [[bench]]
 name = "qsim"

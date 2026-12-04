@@ -10,7 +10,7 @@ quantulatex-qci = { git = "https://github.com/quantulate-x/qci", rev = "1355d493
 qci_legacy = { package = "quantulatex-qci", git = "https://github.com/quantulate-x/qci", rev = "7b0a01df555b482883e7c4113baca74a2b8fdd4e" }
 qsim_cache_disabled = { package = "quantulatex-qsim", git = "https://github.com/quantulate-x/qsim", rev = "c4d11f9c31aa01885179c0289427010101d5581e" }
 qsim_cache_enabled = { package = "quantulatex-qsim", git = "https://github.com/quantulate-x/qsim", rev = "0e35c4b1cc39cacf3801a80aa73060868816e948" }
-qsim_current = { package = "quantulatex-qsim", git = "https://github.com/quantulate-x/qsim", rev = "ce909aff7733742006f3e02f45ed71fff874e082" }
+qsim_current = { package = "quantulatex-qsim", git = "https://github.com/quantulate-x/qsim", rev = "7b4684803f740fd067e4a26523fff8634f57bffc" }
 
 [[bench]]
 name = "qsim"

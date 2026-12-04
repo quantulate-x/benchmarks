@@ -6,8 +6,8 @@ publish = false
 
 [dev-dependencies]
 criterion = "0.5"
-quantulatex-qci = { git = "https://github.com/quantulate-x/qci", rev = "40ebc2434c8f71152e296adb842d26f1f3eda5bb", features = ["archive"] }
-qsim_current = { package = "quantulatex-qsim", git = "https://github.com/quantulate-x/qsim", rev = "54b1c2d469eb9c14639947bbac0eacaf949eedb2" }
+quantulatex-qci = { git = "https://github.com/quantulate-x/qci", rev = "06f919942d747a76383325080a0ad08300fb6c83", features = ["archive"] }
+qsim_current = { package = "quantulatex-qsim", git = "https://github.com/quantulate-x/qsim", rev = "eeabf87257d2e5a8bb42472c1c7e057f8de07164" }
 
 [[bench]]
 name = "qsim"

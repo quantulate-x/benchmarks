@@ -18,7 +18,9 @@ fn bench_qci_boundary_costs(c: &mut Criterion) {
     for gate_count in [16_usize, 256, 2048] {
         let circuit = circuit_with_gates(64, gate_count);
         let json = circuit.to_json().expect("benchmark circuit should encode");
-        let archive = circuit.to_archive().expect("benchmark circuit should archive");
+        let archive = circuit
+            .to_archive()
+            .expect("benchmark circuit should archive");
         eprintln!(
             "QCI size gate_count={gate_count}: json_bytes={}, rkyv_bytes={}",
             json.len(),

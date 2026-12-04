@@ -8,7 +8,7 @@ publish = false
 criterion = "0.5"
 quantulate-x-qci = { git = "https://github.com/quantulate-x/qci", rev = "b2e271783bd74fdbdab45001892e1e78ffbc14de", default-features = false }
 quantulate-x-qsim = { git = "https://github.com/quantulate-x/qsim", rev = "251b7bd139fe17531d204d025a7e97f5358f8c30" }
-quantulate-x-qcuda = { git = "https://github.com/quantulate-x/qcuda", rev = "367d3aab7ce9c7cde5aff3c53ba2fb76d1c3d21b", features = ["cuda"] }
+quantulate-x-qcuda = { git = "https://github.com/quantulate-x/qcuda", rev = "8ac766fd7782eaa5a1ab60ee7f109f8cbc88ee15", features = ["cuda"] }
 
 [[bench]]
 name = "qcuda"

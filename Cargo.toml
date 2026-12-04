@@ -9,7 +9,7 @@ criterion = "0.5"
 quantulatex-qci = { git = "https://github.com/quantulatex/qci", rev = "4a0c9f6d1eced2a2f449092a3687b9f71c3912c5", features = ["json"] }
 qsim_cache_disabled = { package = "quantulatex-qsim", git = "https://github.com/quantulatex/qsim", rev = "c4d11f9c31aa01885179c0289427010101d5581e" }
 qsim_cache_enabled = { package = "quantulatex-qsim", git = "https://github.com/quantulatex/qsim", rev = "0e35c4b1cc39cacf3801a80aa73060868816e948" }
-qsim_current = { package = "quantulatex-qsim", git = "https://github.com/quantulatex/qsim", rev = "8ef62aaa13e24072479b05241120c9cf8ffcad08" }
+qsim_current = { package = "quantulatex-qsim", git = "https://github.com/quantulatex/qsim", rev = "e0b8705f4a7dad9d7d760b9de4add9065f0d83dc" }
 
 [[bench]]
 name = "qsim"

@@ -12,6 +12,7 @@ on:
           - cache-comparison
           - qci
           - qsim
+          - parallel
           - all
 
 permissions:
@@ -28,8 +29,8 @@ jobs:
       - name: Record source revisions
         run: |
           echo "Benchmark repository: $(git rev-parse HEAD)" | tee benchmark-metadata.txt
-          echo "QSim revisions:" | tee -a benchmark-metadata.txt
-          grep -E 'quantulate-x-(qci|qsim)' Cargo.toml | tee -a benchmark-metadata.txt
+          echo "QSim and Parallel revisions:" | tee -a benchmark-metadata.txt
+          grep -E 'quantulate-x-(qci|qsim|parallel)' Cargo.toml | tee -a benchmark-metadata.txt
           grep -E 'quantulate-x-qcuda' qcuda/Cargo.toml | tee -a benchmark-metadata.txt
           rustc --version | tee -a benchmark-metadata.txt
           cargo --version | tee -a benchmark-metadata.txt
@@ -44,11 +45,15 @@ jobs:
       - name: Run QSim benchmarks
         if: inputs.suite == 'qsim'
         run: cargo bench --bench qsim -- --noplot
-      - name: Run all QSim and QCI benchmarks
+      - name: Run Parallel batch benchmarks
+        if: inputs.suite == 'parallel'
+        run: cargo bench --bench parallel -- --noplot
+      - name: Run all CPU benchmarks
         if: inputs.suite == 'all'
         run: |
           cargo bench --bench qsim -- --noplot
           cargo bench --bench qci -- --noplot
+          cargo bench --bench parallel -- --noplot
       - name: Generate cache comparison report
         if: inputs.suite == 'cache-comparison'
         run: python3 scripts/compare_criterion.py --output benchmark-analysis.md

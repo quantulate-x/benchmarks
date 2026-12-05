@@ -15,8 +15,12 @@ individual implementation repositories.
   Rayon-backed `quantulate-x-parallel` executor, with fixed circuits and
   configurable job/worker counts.
 
-All implementation dependencies are pinned to immutable Git commits in
-`Cargo.toml`.
+QCI and QSim dependencies are pinned to immutable Git commits. The Parallel
+benchmark dependency is a source snapshot at the immutable commit recorded in
+`vendor/parallel/UPSTREAM.md`. It is vendored because the upstream Parallel
+repository is private and the default GitHub Actions token cannot fetch it from
+a different repository. This keeps CI reproducible without changing upstream
+visibility or requiring another secret.
 
 ## Run locally
 

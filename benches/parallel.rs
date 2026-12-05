@@ -1,7 +1,9 @@
 use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
 use quantulate_x_parallel::{ExecutionJob, JobId, JobOutcome, ParallelExecutor};
 use quantulate_x_qci::{Circuit, Gate, GateOperation, Operation};
-use quantulate_x_qsim::{ExecutionBackend, ExecutionMode, ExecutionOutput, ExecutionRequest, StabilizerBackend};
+use quantulate_x_qsim::{
+    ExecutionBackend, ExecutionMode, ExecutionOutput, ExecutionRequest, StabilizerBackend,
+};
 
 const SEED: u64 = 0x5158_5041_5241_4C4C;
 const WORKER_COUNTS: [usize; 3] = [1, 2, 4];
@@ -30,28 +32,19 @@ fn workload_circuit(num_qubits: u32) -> Circuit {
     circuit
 }
 
-fn workload_jobs<'a>(
-    circuit: &'a Circuit,
-    job_count: usize,
-) -> Vec<ExecutionJob<'a>> {
+fn workload_jobs<'a>(circuit: &'a Circuit, job_count: usize) -> Vec<ExecutionJob<'a>> {
     (0..job_count)
         .map(|index| {
             ExecutionJob::new(
                 JobId::new(index as u64),
                 circuit,
-                ExecutionRequest::new(
-                    ExecutionMode::Trajectory,
-                    SEED.wrapping_add(index as u64),
-                ),
+                ExecutionRequest::new(ExecutionMode::Trajectory, SEED.wrapping_add(index as u64)),
             )
         })
         .collect()
 }
 
-fn run_sequential(
-    backend: &StabilizerBackend,
-    jobs: &[ExecutionJob<'_>],
-) -> Vec<ExecutionOutput> {
+fn run_sequential(backend: &StabilizerBackend, jobs: &[ExecutionJob<'_>]) -> Vec<ExecutionOutput> {
     jobs.iter()
         .map(|job| backend.execute(job.circuit, job.request).unwrap())
         .collect()
@@ -59,7 +52,10 @@ fn run_sequential(
 
 fn assert_parallel_matches_sequential(
     expected: &[ExecutionOutput],
-    actual: &[quantulate_x_parallel::JobResult<ExecutionOutput, quantulate_x_qsim::SimulationError>],
+    actual: &[quantulate_x_parallel::JobResult<
+        ExecutionOutput,
+        quantulate_x_qsim::SimulationError,
+    >],
     jobs: &[ExecutionJob<'_>],
 ) {
     assert_eq!(actual.len(), expected.len());
@@ -69,7 +65,10 @@ fn assert_parallel_matches_sequential(
         assert_eq!(result.id, job.id);
         match &result.outcome {
             JobOutcome::Completed(Ok(output)) => assert_eq!(output, expected),
-            other => panic!("job {} did not complete successfully: {other:?}", job.id.get()),
+            other => panic!(
+                "job {} did not complete successfully: {other:?}",
+                job.id.get()
+            ),
         }
     }
 }

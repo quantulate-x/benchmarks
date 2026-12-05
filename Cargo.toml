@@ -8,6 +8,7 @@ publish = false
 criterion = "0.5"
 quantulate-x-qci = { git = "https://github.com/quantulate-x/qci", rev = "b2e271783bd74fdbdab45001892e1e78ffbc14de", features = ["archive"] }
 quantulate-x-qsim = { git = "https://github.com/quantulate-x/qsim", rev = "251b7bd139fe17531d204d025a7e97f5358f8c30" }
+quantulate-x-parallel = { git = "https://github.com/quantulate-x/parallel", rev = "b33cf5039f8cf43fc01bb0b31f89da37302a2dda" }
 
 [[bench]]
 name = "qsim"
@@ -15,4 +16,8 @@ harness = false
 
 [[bench]]
 name = "qci"
+harness = false
+
+[[bench]]
+name = "parallel"
 harness = false

@@ -11,6 +11,9 @@ individual implementation repositories.
   aggregated result APIs.
 - **QCI representation boundary** — direct in-process validation versus rkyv
   archive encoding, validated zero-copy access, decoding, and round-trip costs.
+- **Parallel batch execution** — sequential QSim execution versus the bounded
+  Rayon-backed `quantulate-x-parallel` executor, with fixed circuits and
+  configurable job/worker counts.
 
 All implementation dependencies are pinned to immutable Git commits in
 `Cargo.toml`.
@@ -22,7 +25,22 @@ Requirements: a stable Rust toolchain.
 ```sh
 cargo bench --bench qsim
 cargo bench --bench qci
+cargo bench --bench parallel
 ```
+
+The parallel suite compares the same QCI circuits, QSim stabilizer backend,
+execution mode, and per-job seeds in both paths. It validates every parallel
+result against the sequential result before Criterion starts timing. Executor
+construction and workload creation are outside the timed closure; the measured
+parallel path includes batch dispatch, scheduling, execution, and result
+collection. The sequential baseline includes the same per-job QSim execution
+and result collection, but no Rayon scheduling.
+
+The suite varies circuit width (16 and 64 qubits), batch size (1, 8, and 32
+jobs), and worker limit (1, 2, and 4 workers). A one-worker parallel run is
+included to expose executor/scheduling overhead separately from additional
+parallelism. This is a local CPU benchmark; it does not claim that parallel
+execution is always faster.
 
 On a CUDA-capable NVIDIA machine with a compatible driver and NVRTC runtime,
 run the optional QCUDA suite:
@@ -56,6 +74,7 @@ directly equivalent.
 | `qsim/deterministic_measurement_width` | GHZ preparation and measurement at 16 through 1,024 qubits | Width scaling across stochastic and deterministic measurements |
 | `qsim/shot_aggregation` | 256 shots at 4, 16, and 64 qubits | Multi-shot execution and aggregated classical outcomes |
 | `qsim/shot_result_mode` | 16-qubit GHZ workload; 256 shots | Detailed per-shot results versus aggregated counts |
+| `parallel/batch_execution` | 16- and 64-qubit Clifford circuits; 1, 8, or 32 independent jobs; 1, 2, or 4 workers | Sequential QSim batch execution versus bounded parallel dispatch, scheduling, execution, and ordered result collection |
 | `qcuda/backend_initialization` | CUDA device 0 | CUDA context creation and NVRTC kernel compilation |
 | `qcuda/statevector_end_to_end` | 10, 14, 18, and 20 qubits | Full QCUDA request execution including validation, host/device transfer, gate launches, and result copy |
 | `qcuda/cpu_reference_statevector` | Same circuit family and widths | QSim CPU reference runtime for comparison |
@@ -65,7 +84,9 @@ The constructor benchmark includes allocation and destruction. The empty-circuit
 benchmark includes QCI validation and result construction; it is an end-to-end
 baseline, not a direct measurement of an internal function. The Clifford
 workload does not characterize non-Clifford simulation, and the GHZ workload
-has a particularly small number of distinct measurement outcomes.
+has a particularly small number of distinct measurement outcomes. The parallel
+suite measures independent batch jobs, not parallel gate execution inside a
+single circuit. It does not currently measure peak memory usage.
 
 ## CI
 
@@ -80,16 +101,20 @@ Use the **Run benchmarks** workflow when a timing sample is needed:
 - `cache-comparison` runs the focused measurement-cache comparison.
 - `qci` runs the QCI archive-boundary suite.
 - `qsim` runs the QSim suite.
-- `all` runs both the QSim and QCI suites.
+- `parallel` runs the sequential-versus-parallel batch suite.
+- `all` runs the QSim, QCI, and parallel suites.
 
-Record the QSim revision, benchmark repository revision, Rust toolchain, runner
-information, and workflow URL when publishing or comparing results.
+Record the QSim, Parallel, and benchmark repository revisions, Rust toolchain,
+runner information, and workflow URL when publishing or comparing results.
 
 ## Result interpretation
 
 - Treat Criterion estimates and confidence intervals as measurements, not
   guarantees.
-- Keep workload definitions and seeds fixed when comparing QSim revisions.
+- Keep workload definitions and seeds fixed when comparing QSim or Parallel
+  revisions.
 - Use repeated runs to identify noise and regressions.
+- Parallel execution has dispatch and scheduling overhead; small jobs or
+  batches may not amortize it.
 - Memory usage is not currently measured by these Criterion suites; add a
   separate memory profiler track rather than inferring memory from elapsed time.
